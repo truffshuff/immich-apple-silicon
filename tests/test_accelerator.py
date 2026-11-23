@@ -1270,6 +1270,8 @@ class TestWatchMlOnly:
         ), patch.object(m, "load_config", return_value=dict(self.CFG)), patch.object(
             m, "cap_service_logs"
         ), patch.object(
+            m, "_installed_version", return_value=m.__version__
+        ), patch.object(
             m, "_find_ml_dir", return_value=None
         ), patch.object(
             m, "_start_ml_service", return_value=(555, "native Swift")
