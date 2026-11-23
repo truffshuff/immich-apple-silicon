@@ -20,7 +20,7 @@ Python service (`:3003`) and compared:
 | facial-recognition | Vision landmarks -> `norm_crop` -> onnxruntime ArcFace | embed **0.9997**, bbox + score **identical** |
 | ocr | Vision `VNRecognizeTextRequest` | text + boxes match |
 | combined (clip+faces+ocr, one request) | concurrent dispatch | 200, all keys present |
-| pet-detection (Noodle Gallery) | onnxruntime + CoreML, Gallery's RF-DETR + pet recognizer | vs Gallery's code: same boxes, embed cosine **0.9995+** |
+| pet-detection (Noodle Gallery) | Gallery's RF-DETR and pet recognizers via onnxruntime. CoreML handles the detectors and the small and base recognizers. The large recognizer runs on the CPU. | vs Gallery's code: same boxes, embed cosine **0.9995+** |
 | depth-estimation (Noodle Gallery) | onnxruntime CPU, Gallery's Depth Anything V2; the large model on MLX GPU | vs Gallery's code: map correlation **0.998+**; MLX vs ONNX: within **1/255** |
 
 `/`, `/ping`, `/health` all match the Python contract. Same weights + same

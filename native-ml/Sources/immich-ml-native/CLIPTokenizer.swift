@@ -12,11 +12,11 @@ final class CLIPTokenizer {
     private let byteEncoder: [UInt8: Character]
     private let pat: NSRegularExpression
 
-    init(modelDir: String) {
-        let vocabData = try! Data(contentsOf: URL(fileURLWithPath: modelDir + "/vocab.json"))
-        encoder = try! JSONSerialization.jsonObject(with: vocabData) as! [String: Int]
+    init(modelDir: String) throws {
+        let vocabData = try Data(contentsOf: URL(fileURLWithPath: modelDir + "/vocab.json"))
+        encoder = try JSONDecoder().decode([String: Int].self, from: vocabData)
 
-        let mergesText = try! String(contentsOfFile: modelDir + "/merges.txt", encoding: .utf8)
+        let mergesText = try String(contentsOfFile: modelDir + "/merges.txt", encoding: .utf8)
         var ranks: [String: Int] = [:]
         var rank = 0
         for (idx, line) in mergesText.split(separator: "\n").enumerated() {

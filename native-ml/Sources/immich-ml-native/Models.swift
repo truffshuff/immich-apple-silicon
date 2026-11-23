@@ -72,24 +72,35 @@ final class Models {
     // whether its session happens to be loaded right now.
     var arcfaceAvailable: Bool { FileManager.default.fileExists(atPath: arcfacePath) }
 
-    func clipVisual() -> CLIPEncoder {
+    func clipVisual() throws -> CLIPEncoder {
         localLock.lock()
         defer { localLock.unlock() }
         clipLastUsed = .now
         if let m = clipVisualModel { return m }
-        let m = CLIPEncoder(modelDir: clipDir)
+        let m = try loadDefaultCLIP { try CLIPEncoder(modelDir: clipDir) }
         clipVisualModel = m
         return m
     }
 
-    func clipText() -> CLIPText {
+    func clipText() throws -> CLIPText {
         localLock.lock()
         defer { localLock.unlock() }
         clipLastUsed = .now
         if let m = clipTextModel { return m }
-        let m = CLIPText(modelDir: clipDir, tokenizer: CLIPTokenizer(modelDir: clipDir))
+        let m = try loadDefaultCLIP {
+            try CLIPText(modelDir: clipDir, tokenizer: CLIPTokenizer(modelDir: clipDir))
+        }
         clipTextModel = m
         return m
+    }
+
+    private func loadDefaultCLIP<T>(_ load: () throws -> T) throws -> T {
+        do {
+            return try load()
+        } catch {
+            print("[native-ml] CLIP model load failed from \(clipDir): \(error)")
+            throw PredictError(status: "503 Service Unavailable", message: "CLIP model unavailable")
+        }
     }
 
     func arcface() -> ORTSession? {
