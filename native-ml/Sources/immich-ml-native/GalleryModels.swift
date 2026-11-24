@@ -49,14 +49,21 @@ enum GalleryModels {
             }
         }
 
-        // RF-DETR (static 512 or 384 square) and the recognizer (batch pinned
-        // to 1, see ort_load_coreml) compile for CoreML: measured on an M2,
-        // detection 213 -> 97 ms and recognition 53 -> 19 ms per crop.
-        var coreML: Bool { self != .depth }
+        func usesCoreML(for name: String) -> Bool {
+            switch self {
+            case .petDetector: return true
+            case .petRecognizer:
+                // On a 16 GB Mac the large graph used several GB of compiled
+                // artifacts and timed out after four minutes. The same ONNX
+                // export loads on the CPU in seconds.
+                return name != "pet-recognition-large"
+            case .depth: return false
+            }
+        }
     }
 
-    // Fetches the model if needed and opens a session on it. Blocking, and the
-    // first fetch is 100-350 MB, so callers must not hold a lock across it.
+    // The first load may download gigabytes of weights. Callers release their
+    // model registry lock before loading the session.
     static func load(_ kind: Kind, name: String) throws -> ORTSession {
         guard kind.known.contains(name) else {
             throw PredictError(status: "422 Unprocessable Entity", message: "Unknown model: \(name)")
@@ -65,7 +72,7 @@ enum GalleryModels {
         let file = kind.file(for: name)
         try ZooCLIP.ensureFiles(name: name, dir: modelDir, org: org, only: [file])
         let path = modelDir.appendingPathComponent(file).path
-        let cache = kind.coreML
+        let cache = kind.usesCoreML(for: name)
             ? Models.coreMLCache(for: path, in: modelDir.appendingPathComponent("coreml")) : nil
         guard let session = ORTSession(modelPath: path, coreMLCache: cache) else {
             throw PredictError(status: "500 Internal Server Error", message: "could not load \(name)")

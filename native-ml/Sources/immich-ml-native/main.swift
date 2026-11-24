@@ -35,8 +35,8 @@ MLX.Device.setDefault(device: Device(.gpu))
 // --- CLIP text parity harness: encode phrases, dump ids + embeddings for cosine check ---
 if CommandLine.arguments.contains("texttest") {
     let dir = "/tmp/mlx032test/clipmodel"
-    let tk = CLIPTokenizer(modelDir: dir)
-    let te = CLIPText(modelDir: dir, tokenizer: tk)
+    let tk = try CLIPTokenizer(modelDir: dir)
+    let te = try CLIPText(modelDir: dir, tokenizer: tk)
     let phrases = try! JSONSerialization.jsonObject(
         with: Data(contentsOf: URL(fileURLWithPath: "/tmp/clip_text_phrases.json"))) as! [String]
     var out = Data()
@@ -127,8 +127,8 @@ if CommandLine.arguments.contains("fullbench") {
                 let nativeTextual: Double
                 if name == Models.defaultClip {
                     // Production fast path: CLIPEncoder/CLIPText (mlx), not ZooCLIP.
-                    let clip = CLIPEncoder(modelDir: clipDir)
-                    let text = CLIPText(modelDir: clipDir, tokenizer: CLIPTokenizer(modelDir: clipDir))
+                    let clip = try CLIPEncoder(modelDir: clipDir)
+                    let text = try CLIPText(modelDir: clipDir, tokenizer: CLIPTokenizer(modelDir: clipDir))
                     _ = fbTimeMs(warmup) { _ in _ = clip.embed(cgs[0]) }
                     nativeVisual = fbMedian(fbTimeMs(iters) { i in _ = clip.embed(cgs[i % cgs.count]) })
                     _ = fbTimeMs(warmup) { _ in _ = text.encode(phrase) }
@@ -239,7 +239,7 @@ if CommandLine.arguments.contains("serve") {
     dispatchMain()
 }
 
-let clip = CLIPEncoder(modelDir: MODEL)
+let clip = try CLIPEncoder(modelDir: MODEL)
 print("[native-ml] CLIP model loaded from \(MODEL)")
 
 func selfTest() {

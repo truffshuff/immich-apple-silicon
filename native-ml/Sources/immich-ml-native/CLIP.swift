@@ -13,10 +13,8 @@ final class CLIPEncoder {
     static let STD: [Float] = [0.26862954, 0.26130258, 0.27577711]
 
     let W: [String: MLXArray]
-    init(modelDir: String) {
-        let sf = (try? FileManager.default.contentsOfDirectory(atPath: modelDir))?
-            .first { $0.hasSuffix(".safetensors") }!
-        W = try! MLX.loadArrays(url: URL(fileURLWithPath: modelDir + "/" + sf!))
+    init(modelDir: String) throws {
+        W = try loadCLIPWeights(modelDir: modelDir)
     }
     private func w(_ k: String) -> MLXArray { W[k]! }
 
@@ -109,4 +107,13 @@ final class CLIPEncoder {
             return e.asArray(Float.self)
         }
     }
+}
+
+func loadCLIPWeights(modelDir: String) throws -> [String: MLXArray] {
+    let dir = URL(fileURLWithPath: modelDir, isDirectory: true)
+    guard let weights = try FileManager.default.contentsOfDirectory(atPath: modelDir)
+        .first(where: { $0.hasSuffix(".safetensors") }) else {
+        throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: modelDir])
+    }
+    return try MLX.loadArrays(url: dir.appendingPathComponent(weights))
 }

@@ -54,13 +54,13 @@ func processPredict(entries: [String: Any], imageData: Data?, text: String?, mod
             if let vCfg = cfg["visual"] as? [String: Any], let cg = cg {
                 let name = Models.normalize(vCfg["modelName"] as? String ?? Models.defaultClip)
                 response["clip"] = name == Models.defaultClip
-                    ? pyListString(models.clipVisual().embed(cg))
+                    ? pyListString(try models.clipVisual().embed(cg))
                     : pyListString(try models.zoo(for: name).embedVisual(cg))
                 return true
             } else if let tCfg = cfg["textual"] as? [String: Any], let t = text {
                 let name = Models.normalize(tCfg["modelName"] as? String ?? Models.defaultClip)
                 response["clip"] = name == Models.defaultClip
-                    ? pyListString(models.clipText().encode(t))
+                    ? pyListString(try models.clipText().encode(t))
                     : pyListString(try models.zoo(for: name).embedTextual(t))
                 return true
             }

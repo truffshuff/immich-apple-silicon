@@ -202,7 +202,7 @@ final class ZooCLIP {
         } else if (tokCfg["tokenizer_class"] as? String) == "CLIPTokenizer" {
             try Self.ensureFiles(name: name, dir: dir,
                                  extra: ["textual/vocab.json", "textual/merges.txt"])
-            let bpe = CLIPTokenizer(modelDir: d.path)
+            let bpe = try CLIPTokenizer(modelDir: d.path)
             guard let pid = bpe.tokenId(padToken) else {
                 throw PredictError(status: "422 Unprocessable Entity",
                                    message: "model \(name): pad token '\(padToken)' not in BPE vocab")

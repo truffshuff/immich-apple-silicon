@@ -14,10 +14,8 @@ final class CLIPText {
     let W: [String: MLXArray]
     let tok: CLIPTokenizer
 
-    init(modelDir: String, tokenizer: CLIPTokenizer) {
-        let sf = (try? FileManager.default.contentsOfDirectory(atPath: modelDir))?
-            .first { $0.hasSuffix(".safetensors") }!
-        W = try! MLX.loadArrays(url: URL(fileURLWithPath: modelDir + "/" + sf!))
+    init(modelDir: String, tokenizer: CLIPTokenizer) throws {
+        W = try loadCLIPWeights(modelDir: modelDir)
         tok = tokenizer
     }
     private func w(_ k: String) -> MLXArray { W[k]! }
